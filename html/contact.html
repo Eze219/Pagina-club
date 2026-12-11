@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Atlético Huracán</title>
+    <script src="https://kit.fontawesome.com/41d1e28231.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="contact">
+    <header>
+        <nav>
+            <ul class="lexend">
+                <img class="logo-header" src="../assets/img/escudo huracan.png" alt="globo">
+                <li>
+                    <a href="../index.html">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="tooltip">Inicio</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="club.html">
+                        <i class="fa-solid fa-globe"></i>
+                        <span class="tooltip">El Club</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="noticias.html">
+                        <i class="fa-solid fa-newspaper"></i>
+                        <span class="tooltip">Noticias</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="shop.html">
+                        <i class="fa-solid fa-shop"></i>
+                        <span class="tooltip">Tienda</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="disciplinas.html">
+                        <i class="fa-solid fa-medal"></i>
+                        <span class="tooltip">Disciplinas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="contact.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span class="tooltip">Contacto</span>
+                    </a>
+                </li>
+            </ul>
+
+        </nav>
+    </header>
+
+
+    <main>
+        <h1>Contactate con nosotros</h1>
+        <section class="form-section">
+            <h2>Formulario de Contacto</h2>
+
+            <form class="contact-form">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ingrese su nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" placeholder="ejemplo@correo.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono">Teléfono:</label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="Ingrese su teléfono">
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" id="direccion" name="direccion" placeholder="Ingrese su dirección">
+                </div>
+
+                <div class="form-group">
+                    <label for="mensaje">Mensaje:</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Escriba su mensaje..."></textarea>
+                </div>
+
+                <fieldset class="form-group">
+                    <legend>Motivo de contacto</legend>
+                    <label><input type="radio" name="motivo" value="socios"> Información para socios</label>
+                    <label><input type="radio" name="motivo" value="tienda"> Consultas sobre tienda</label>
+                    <label><input type="radio" name="motivo" value="club"> Información general del club</label>
+                    <label><input type="radio" name="motivo" value="otros"> Otros</label>
+                </fieldset>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn enviar">Enviar</button>
+                    <button type="reset" class="btn borrar">Borrar</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <a href="https://wa.me/5493533402597?text=Hola%20!%20Quiero%20información" class="whatsapp-float" target="_blank"
+        aria-label="Contactar por WhatsApp">
+        <img src="../assets/img/WhatsApp.svg.webp" alt="WhatsApp" class="whatsapp-icon">
+    </a>
+
+     <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <img src="../assets/img/escudo huracan.png" alt="Escudo del club">
+            </div>
+
+            <div class="footer-center">
+                <h3>Club Atlético Huracán</h3>
+            </div>
+
+            <div class="footer-right">
+                <a href="https://www.facebook.com/cahuracanlasvarillas/?locale=es_LA"><i
+                        class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.instagram.com/huracanlasvarillas_/?hl=es"><i
+                        class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+        <hr>
+        <p class="footer-copy">Todos los derechos reservados © — Ezequiel Melano</p>
+    </footer>
+</body>
+
+</html>

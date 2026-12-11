@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Globo Shop - Club Atlético Huracán</title>
+  <script src="https://kit.fontawesome.com/41d1e28231.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="shop">
+  <header>
+    <nav>
+      <ul class="lexend">
+        <img class="logo-header" src="../assets/img/escudo huracan.png" alt="globo">
+        <li><a href="../index.html"><i class="fa-solid fa-house"></i><span class="tooltip">Inicio</span></a></li>
+        <li><a href="club.html"><i class="fa-solid fa-globe"></i><span class="tooltip">El Club</span></a></li>
+        <li><a href="noticias.html"><i class="fa-solid fa-newspaper"></i><span class="tooltip">Noticias</span></a></li>
+        <li><a href="shop.html"><i class="fa-solid fa-shop"></i><span class="tooltip">Tienda</span></a></li>
+        <li><a href="disciplinas.html"><i class="fa-solid fa-medal"></i><span class="tooltip">Disciplinas</span></a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-envelope"></i><span class="tooltip">Contacto</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Globo Shop</h1>
+    <section class="cards-section">
+      <h2>Nuestros productos</h2>
+      <div class="cards-container" id="productosGrid">
+        <p style="color:white; text-align:center;">Cargando catálogo...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Botón flotante Carrito -->
+  <button class="cart-float" id="btnAbrirCarrito" aria-label="Abrir carrito">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+
+  <!-- Modal Carrito & Checkout -->
+  <div class="modal-overlay" id="modalCarrito">
+    <div class="modal-box">
+      <button class="modal-close" id="btnCerrarCarrito">&times;</button>
+      <h3 style="color:#8a0000; margin-bottom:14px;">Tu Carrito - Globo Shop</h3>
+      <div id="carritoItems"></div>
+      <div id="carritoResumen" style="margin-top:14px; font-weight:700; font-size:1.1rem;"></div>
+
+      <form id="checkoutForm" style="margin-top:18px; display:none; flex-direction:column; gap:10px;">
+        <h4 style="color:#8a0000; margin-top:6px;">Finalizar compra</h4>
+        <input type="text" id="chkNombre" placeholder="Nombre y apellido" required>
+        <input type="email" id="chkEmail" placeholder="Email" required>
+        <input type="tel" id="chkTelefono" placeholder="Teléfono / WhatsApp" required>
+        <textarea id="chkNotas" rows="2" placeholder="Talle, aclaraciones o horario de retiro (opcional)"></textarea>
+
+        <fieldset>
+          <legend>Forma de pago</legend>
+          <label><input type="radio" name="metodoPago" value="MercadoPago" checked> Transferencia por Mercado Pago</label>
+          <label><input type="radio" name="metodoPago" value="Efectivo"> Efectivo al retirar el pedido</label>
+        </fieldset>
+
+        <button type="submit" class="btn enviar" style="width:100%;">Confirmar Pedido y Avisar por WhatsApp</button>
+      </form>
+
+      <div id="resultadoPedido" style="display:none; margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <a href="https://wa.me/5493533402597?text=Hola%20!%20Quiero%20información" class="whatsapp-float" target="_blank" aria-label="Contactar por WhatsApp">
+    <img src="../assets/img/WhatsApp.svg.webp" alt="WhatsApp" class="whatsapp-icon">
+  </a>
+
+  <footer>
+    <div class="footer-container">
+      <div class="footer-left"><img src="../assets/img/escudo huracan.png" alt="Escudo del club"></div>
+      <div class="footer-center"><h3>Club Atlético Huracán</h3></div>
+      <div class="footer-right">
+        <a href="https://www.facebook.com/cahuracanlasvarillas/?locale=es_LA"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://www.instagram.com/huracanlasvarillas_/?hl=es"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+    <hr>
+    <p class="footer-copy">Todos los derechos reservados © — Ezequiel Melano</p>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    let catalogo = [];
+
+    async function cargarProductos() {
+      const grid = document.getElementById("productosGrid");
+      try {
+        catalogo = await apiFetch("/api/productos");
+        if (!catalogo.length) {
+          grid.innerHTML = "<p style='color:white;'>No hay productos disponibles por el momento.</p>";
+          return;
+        }
+        grid.innerHTML = catalogo.map(p => `
+          <div class="card">
+            <div>
+              <img src="${p.imagenUrl}" alt="${p.nombre}">
+              <h5>${p.nombre}</h5>
+              <p>${p.descripcion}</p>
+            </div>
+            <div>
+              <div class="precio-tag">$${Number(p.precio).toLocaleString("es-AR")}</div>
+              <small style="display:block; margin-bottom:8px; color:#666;">Stock: ${p.stock}</small>
+              <button ${p.stock <= 0 ? "disabled" : ""} onclick="handleAgregar(${p.id})">
+                ${p.stock <= 0 ? "Sin stock" : "Agregar al carrito"}
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        grid.innerHTML = `<p style='color:white;'>No se pudo conectar al servidor (${err.message}).</p>`;
+      }
+    }
+
+    function handleAgregar(id) {
+      const prod = catalogo.find(x => x.id === id);
+      if (!prod) return;
+      agregarAlCarrito(prod);
+      renderCarrito();
+      document.getElementById("modalCarrito").classList.add("abierto");
+    }
+
+    function cambiarCantidad(id, delta) {
+      const carrito = getCarrito();
+      const idx = carrito.findIndex(i => i.productoId === id);
+      if (idx < 0) return;
+      carrito[idx].cantidad += delta;
+      if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1);
+      saveCarrito(carrito);
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const carrito = getCarrito();
+      const cont = document.getElementById("carritoItems");
+      const res = document.getElementById("carritoResumen");
+      const form = document.getElementById("checkoutForm");
+      document.getElementById("resultadoPedido").style.display = "none";
+
+      if (!carrito.length) {
+        cont.innerHTML = "<p>Tu carrito está vacío.</p>";
+        res.textContent = "";
+        form.style.display = "none";
+        return;
+      }
+
+      let total = 0;
+      cont.innerHTML = carrito.map(i => {
+        const sub = i.precio * i.cantidad;
+        total += sub;
+        return `
+          <div class="cart-item-row">
+            <div>
+              <strong>${i.nombre}</strong><br>
+              <small>$${i.precio.toLocaleString("es-AR")} c/u</small>
+            </div>
+            <div class="qty-controls">
+              <button type="button" onclick="cambiarCantidad(${i.productoId}, -1)">-</button>
+              <span>${i.cantidad}</span>
+              <button type="button" onclick="cambiarCantidad(${i.productoId}, 1)">+</button>
+              <strong style="min-width:75px; text-align:right;">$${sub.toLocaleString("es-AR")}</strong>
+            </div>
+          </div>`;
+      }).join("");
+
+      res.textContent = `Total: $${total.toLocaleString("es-AR")}`;
+      form.style.display = "flex";
+
+      const user = getUsuario();
+      if (user) {
+        if (!document.getElementById("chkNombre").value) document.getElementById("chkNombre").value = user.nombre || "";
+        if (!document.getElementById("chkEmail").value) document.getElementById("chkEmail").value = user.email || "";
+        if (!document.getElementById("chkTelefono").value) document.getElementById("chkTelefono").value = user.telefono || "";
+      }
+    }
+
+    document.getElementById("btnAbrirCarrito").addEventListener("click", () => {
+      renderCarrito();
+      document.getElementById("modalCarrito").classList.add("abierto");
+    });
+
+    document.getElementById("btnCerrarCarrito").addEventListener("click", () => {
+      document.getElementById("modalCarrito").classList.remove("abierto");
+    });
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const carrito = getCarrito();
+      if (!carrito.length) return;
+
+      const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
+      const payload = {
+        clienteNombre: document.getElementById("chkNombre").value,
+        clienteEmail: document.getElementById("chkEmail").value,
+        clienteTelefono: document.getElementById("chkTelefono").value,
+        notas: document.getElementById("chkNotas").value,
+        metodoPago,
+        items: carrito.map(i => ({ productoId: i.productoId, cantidad: i.cantidad }))
+      };
+
+      try {
+        const resp = await apiFetch("/api/pedidos", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+
+        saveCarrito([]);
+        document.getElementById("carritoItems").innerHTML = "";
+        document.getElementById("carritoResumen").textContent = "";
+        document.getElementById("checkoutForm").style.display = "none";
+
+        let mpHtml = "";
+        if (resp.datosMercadoPago) {
+          mpHtml = `
+            <div style="background:#f0f8ff; border:1px solid #b6d4fe; padding:12px; border-radius:8px; margin:10px 0;">
+              <strong>Datos para transferir por Mercado Pago:</strong><br>
+              Alias: <code>${resp.datosMercadoPago.alias}</code><br>
+              CVU: <code>${resp.datosMercadoPago.cvu}</code><br>
+              Titular: ${resp.datosMercadoPago.titular}
+            </div>`;
+        }
+
+        const resDiv = document.getElementById("resultadoPedido");
+        resDiv.style.display = "block";
+        resDiv.innerHTML = `
+          <div style="background:#e8f5e9; padding:14px; border-radius:10px;">
+            <h4 style="color:#1b5e20;">¡Pedido #${resp.pedido.id} registrado!</h4>
+            <p>Total: <strong>$${Number(resp.pedido.total).toLocaleString("es-AR")}</strong> — Pago: <strong>${resp.pedido.metodoPago}</strong></p>
+            ${mpHtml}
+            <a href="${resp.whatsAppUrl}" target="_blank" class="btn enviar" style="display:inline-block; text-decoration:none; margin-top:8px;">
+              <i class="fa-brands fa-whatsapp"></i> Enviar aviso por WhatsApp ahora
+            </a>
+          </div>`;
+
+        // Abrir WhatsApp automáticamente en nueva pestaña
+        window.open(resp.whatsAppUrl, "_blank");
+        cargarProductos();
+      } catch (err) {
+        alert("No se pudo confirmar el pedido: " + err.message);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", cargarProductos);
+  </script>
+</body>
+</html>

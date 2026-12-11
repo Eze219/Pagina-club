@@ -1,0 +1,181 @@
+.cards-section {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.cards-section h2 {
+    color: #8a0000;
+    font-size: 2rem;
+    margin: 0px 45px 40px 0px;
+    font-family: "Lexend", sans-serif;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+}
+
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    justify-items: center;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.card {
+    background-color: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 350px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.3);
+}
+
+.card img {
+    width: 100%;
+    height: auto;
+    object-fit: fill;
+}
+
+.card h5 {
+    font-size: 1.3rem;
+    color: #b00000;
+    margin: 15px 0 8px 0;
+    font-family: "Lexend", sans-serif;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.card p {
+    font-size: 0.95rem;
+    color: #333;
+    padding: 0 15px;
+    display: flex;
+    justify-content: center;
+    width: 80%;
+    margin: 0 0 15px 10px;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+
+.card button {
+    background-color: #b00000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-family: "Lexend", sans-serif;
+}
+
+.card button:hover {
+    background-color: #7a0000;
+}
+
+
+/*  Responsive (768px) */
+
+@media (max-width: 768px) {
+    .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        max-width: 300px;
+    }
+
+    .card img {
+        height: 180px;
+        object-fit: contain;
+    }
+
+    .card h5 {
+        font-size: 1.1rem;
+    }
+
+    .card p {
+        font-size: 0.9rem;
+    }
+}
+
+
+/*  Responsive (360px) */
+
+@media (max-width: 360px) {
+    .cards-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .card {
+        max-width: 320px;
+    }
+
+    .card img {
+        height: 160px;
+    }
+
+    .card h5 {
+        font-size: 1rem;
+    }
+
+    .card p {
+        font-size: 0.85rem;
+    }
+
+    .card button {
+        width: 80%;
+        font-size: 0.9rem;
+    }
+}
+
+/* Botón Ver más */
+.ver-mas-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+#verMasBtn {
+    background-color: #b00000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 25px;
+    font-family: "Lexend", sans-serif;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#verMasBtn:hover {
+    background-color: #7a0000;
+}
+
+
+/* Animación para las cards */
+.card {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.card.oculta {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    display: none;
+}

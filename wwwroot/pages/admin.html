@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Club Atlético Huracán</title>
+  <script src="https://kit.fontawesome.com/41d1e28231.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="contact">
+  <header>
+    <nav>
+      <ul class="lexend">
+        <img class="logo-header" src="../assets/img/escudo huracan.png" alt="globo">
+        <li><a href="../index.html"><i class="fa-solid fa-house"></i><span class="tooltip">Inicio</span></a></li>
+        <li><a href="noticias.html"><i class="fa-solid fa-newspaper"></i><span class="tooltip">Noticias</span></a></li>
+        <li><a href="shop.html"><i class="fa-solid fa-shop"></i><span class="tooltip">Tienda</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <h2 style="color:#8a0000; background:none; width:auto; margin:0;">Panel de Administración</h2>
+        <button onclick="logout()" class="btn borrar">Cerrar sesión</button>
+      </div>
+
+      <div class="tabs-admin">
+        <button class="tab-btn active" onclick="mostrarTab('pedidos', this)">Pedidos</button>
+        <button class="tab-btn" onclick="mostrarTab('productos', this)">Productos</button>
+        <button class="tab-btn" onclick="mostrarTab('noticias', this)">Noticias</button>
+        <button class="tab-btn" onclick="mostrarTab('consultas', this)">Consultas</button>
+      </div>
+
+      <!-- TAB PEDIDOS -->
+      <section id="tab-pedidos">
+        <h3>Pedidos recibidos</h3>
+        <div id="adminPedidos">Cargando...</div>
+      </section>
+
+      <!-- TAB PRODUCTOS -->
+      <section id="tab-productos" style="display:none;">
+        <h3>Nuevo / Editar Producto</h3>
+        <form id="formProducto" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+          <input type="hidden" id="prodId">
+          <input type="text" id="prodNombre" placeholder="Nombre" required>
+          <input type="number" id="prodPrecio" placeholder="Precio" step="0.01" required>
+          <input type="number" id="prodStock" placeholder="Stock" required>
+          <input type="text" id="prodImg" placeholder="Ruta imagen (ej: ../assets/img/shop/shop1.jpg)" required>
+          <input type="text" id="prodDesc" placeholder="Descripción" style="grid-column:span 2;" required>
+          <button type="submit" class="btn enviar" style="grid-column:span 2;">Guardar Producto</button>
+        </form>
+        <div id="adminProductos"></div>
+      </section>
+
+      <!-- TAB NOTICIAS -->
+      <section id="tab-noticias" style="display:none;">
+        <h3>Publicar Noticia</h3>
+        <form id="formNoticia" style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+          <input type="text" id="notTitulo" placeholder="Título" required>
+          <input type="text" id="notImg" placeholder="Ruta imagen (ej: ../assets/img/noticias/noticia1.jpg)" required>
+          <textarea id="notContenido" rows="3" placeholder="Contenido de la noticia" required></textarea>
+          <button type="submit" class="btn enviar">Publicar Noticia</button>
+        </form>
+        <div id="adminNoticias"></div>
+      </section>
+
+      <!-- TAB CONSULTAS -->
+      <section id="tab-consultas" style="display:none;">
+        <h3>Consultas de Contacto</h3>
+        <div id="adminConsultas"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script>
+    function mostrarTab(nombre, btn) {
+      ["pedidos", "productos", "noticias", "consultas"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = t === nombre ? "block" : "none";
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    async function cargarTodo() {
+      const user = getUsuario();
+      if (!user || user.rol !== "Admin") {
+        window.location.href = "/pages/login.html";
+        return;
+      }
+      await Promise.all([cargarPedidos(), cargarProductosAdmin(), cargarNoticiasAdmin(), cargarConsultasAdmin()]);
+    }
+
+    async function cargarPedidos() {
+      const data = await apiFetch("/api/pedidos");
+      document.getElementById("adminPedidos").innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Cliente</th><th>Tel</th><th>Pago</th><th>Total</th><th>Detalle</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${data.map(p => `
+              <tr>
+                <td>#${p.id}</td>
+                <td>${p.clienteNombre}<br><small>${p.clienteEmail}</small></td>
+                <td>${p.clienteTelefono}</td>
+                <td>${p.metodoPago}</td>
+                <td>$${Number(p.total).toLocaleString("es-AR")}</td>
+                <td>${p.detalles.map(d => `${d.cantidad}x ${d.nombreProducto}`).join("<br>")}</td>
+                <td>
+                  <select onchange="cambiarEstadoPedido(${p.id}, this.value)">
+                    ${["Pendiente", "Preparando", "Listo para retirar", "Entregado", "Cancelado"]
+                      .map(e => `<option value="${e}" ${p.estado === e ? "selected" : ""}>${e}</option>`).join("")}
+                  </select>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    async function cambiarEstadoPedido(id, estado) {
+      await apiFetch(`/api/pedidos/${id}/estado`, {
+        method: "PUT",
+        body: JSON.stringify({ estado })
+      });
+    }
+
+    async function cargarProductosAdmin() {
+      const data = await apiFetch("/api/productos/todos");
+      document.getElementById("adminProductos").innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Nombre</th><th>Precio</th><th>Stock</th><th>Activo</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${data.map(p => `
+              <tr>
+                <td>${p.nombre}</td>
+                <td>$${Number(p.precio).toLocaleString("es-AR")}</td>
+                <td>${p.stock}</td>
+                <td>${p.activo ? "Sí" : "No"}</td>
+                <td>
+                  <button onclick='editarProducto(${JSON.stringify(p)})'>Editar</button>
+                  <button onclick="eliminarProducto(${p.id})">Desactivar</button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function editarProducto(p) {
+      document.getElementById("prodId").value = p.id;
+      document.getElementById("prodNombre").value = p.nombre;
+      document.getElementById("prodPrecio").value = p.precio;
+      document.getElementById("prodStock").value = p.stock;
+      document.getElementById("prodImg").value = p.imagenUrl;
+      document.getElementById("prodDesc").value = p.descripcion;
+    }
+
+    async function eliminarProducto(id) {
+      await apiFetch(`/api/productos/${id}`, { method: "DELETE" });
+      cargarProductosAdmin();
+    }
+
+    document.getElementById("formProducto").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("prodId").value;
+      const body = {
+        nombre: document.getElementById("prodNombre").value,
+        precio: Number(document.getElementById("prodPrecio").value),
+        stock: Number(document.getElementById("prodStock").value),
+        imagenUrl: document.getElementById("prodImg").value,
+        descripcion: document.getElementById("prodDesc").value,
+        activo: true
+      };
+      if (id) {
+        await apiFetch(`/api/productos/${id}`, { method: "PUT", body: JSON.stringify(body) });
+      } else {
+        await apiFetch("/api/productos", { method: "POST", body: JSON.stringify(body) });
+      }
+      e.target.reset();
+      document.getElementById("prodId").value = "";
+      cargarProductosAdmin();
+    };
+
+    async function cargarNoticiasAdmin() {
+      const data = await apiFetch("/api/noticias");
+      document.getElementById("adminNoticias").innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Título</th><th>Contenido</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${data.map(n => `
+              <tr>
+                <td>${n.titulo}</td>
+                <td>${n.contenido.slice(0, 90)}...</td>
+                <td><button onclick="eliminarNoticia(${n.id})">Eliminar</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    async function eliminarNoticia(id) {
+      await apiFetch(`/api/noticias/${id}`, { method: "DELETE" });
+      cargarNoticiasAdmin();
+    }
+
+    document.getElementById("formNoticia").onsubmit = async (e) => {
+      e.preventDefault();
+      await apiFetch("/api/noticias", {
+        method: "POST",
+        body: JSON.stringify({
+          titulo: document.getElementById("notTitulo").value,
+          imagenUrl: document.getElementById("notImg").value,
+          contenido: document.getElementById("notContenido").value,
+          activa: true
+        })
+      });
+      e.target.reset();
+      cargarNoticiasAdmin();
+    };
+
+    async function cargarConsultasAdmin() {
+      const data = await apiFetch("/api/contacto");
+      document.getElementById("adminConsultas").innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Fecha</th><th>Nombre</th><th>Motivo</th><th>Mensaje</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${data.map(c => `
+              <tr>
+                <td>${new Date(c.fechaEnvio).toLocaleDateString("es-AR")}</td>
+                <td>${c.nombre}<br><small>${c.email}</small></td>
+                <td>${c.motivo || "-"}</td>
+                <td>${c.mensaje}</td>
+                <td>${c.leida ? "Leída" : `<button onclick="marcarLeida(${c.id})">Marcar leída</button>`}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    async function marcarLeida(id) {
+      await apiFetch(`/api/contacto/${id}/leida`, { method: "PUT" });
+      cargarConsultasAdmin();
+    }
+
+    document.addEventListener("DOMContentLoaded", cargarTodo);
+  </script>
+</body>
+</html>

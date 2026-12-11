@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cuenta - Club Atlético Huracán</title>
+  <script src="https://kit.fontawesome.com/41d1e28231.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="contact">
+  <header>
+    <nav>
+      <ul class="lexend">
+        <img class="logo-header" src="../assets/img/escudo huracan.png" alt="globo">
+        <li><a href="../index.html"><i class="fa-solid fa-house"></i><span class="tooltip">Inicio</span></a></li>
+        <li><a href="club.html"><i class="fa-solid fa-globe"></i><span class="tooltip">El Club</span></a></li>
+        <li><a href="noticias.html"><i class="fa-solid fa-newspaper"></i><span class="tooltip">Noticias</span></a></li>
+        <li><a href="shop.html"><i class="fa-solid fa-shop"></i><span class="tooltip">Tienda</span></a></li>
+        <li><a href="disciplinas.html"><i class="fa-solid fa-medal"></i><span class="tooltip">Disciplinas</span></a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-envelope"></i><span class="tooltip">Contacto</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel-card" id="authBox" style="max-width:520px;">
+      <div class="tabs-admin">
+        <button class="tab-btn active" id="tabLoginBtn">Iniciar Sesión</button>
+        <button class="tab-btn" id="tabRegBtn">Crear Cuenta (Cliente)</button>
+      </div>
+
+      <form id="loginForm" class="contact-form">
+        <input type="email" id="loginEmail" placeholder="Email" required>
+        <input type="password" id="loginPass" placeholder="Contraseña" required>
+        <button type="submit" class="btn enviar">Ingresar</button>
+      </form>
+
+      <form id="regForm" class="contact-form" style="display:none;">
+        <input type="text" id="regNombre" placeholder="Nombre y apellido" required>
+        <input type="email" id="regEmail" placeholder="Email" required>
+        <input type="tel" id="regTel" placeholder="Teléfono">
+        <input type="password" id="regPass" placeholder="Contraseña (mínimo 6 caracteres)" required>
+        <button type="submit" class="btn enviar">Registrarme</button>
+      </form>
+
+      <p id="authMsg" style="color:#b00000; margin-top:12px; width:100%;"></p>
+    </div>
+
+    <div class="panel-card" id="perfilBox" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 id="perfilTitulo" style="color:#8a0000; text-align:left; background:none; width:auto;">Mi Cuenta</h2>
+          <p id="perfilSub" style="color:#444; width:auto; justify-content:flex-start;"></p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <a id="btnIrAdmin" href="admin.html" class="btn enviar" style="display:none; text-decoration:none;">Ir al Panel Admin</a>
+          <button onclick="logout()" class="btn borrar">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:24px; color:#8a0000;">Mis Pedidos</h3>
+      <div id="misPedidosList">Cargando...</div>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script>
+    const tabLogin = document.getElementById("tabLoginBtn");
+    const tabReg = document.getElementById("tabRegBtn");
+    const loginForm = document.getElementById("loginForm");
+    const regForm = document.getElementById("regForm");
+
+    tabLogin.onclick = () => {
+      tabLogin.classList.add("active"); tabReg.classList.remove("active");
+      loginForm.style.display = "flex"; regForm.style.display = "none";
+    };
+    tabReg.onclick = () => {
+      tabReg.classList.add("active"); tabLogin.classList.remove("active");
+      regForm.style.display = "flex"; loginForm.style.display = "none";
+    };
+
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPass").value
+          })
+        });
+        setSession(res.token, res.usuario);
+        window.location.href = res.usuario.rol === "Admin" ? "/pages/admin.html" : "/pages/shop.html";
+      } catch (err) {
+        document.getElementById("authMsg").textContent = err.message;
+      }
+    };
+
+    regForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            nombre: document.getElementById("regNombre").value,
+            email: document.getElementById("regEmail").value,
+            telefono: document.getElementById("regTel").value,
+            password: document.getElementById("regPass").value
+          })
+        });
+        setSession(res.token, res.usuario);
+        window.location.href = "/pages/shop.html";
+      } catch (err) {
+        document.getElementById("authMsg").textContent = err.message;
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = getUsuario();
+      if (!user) return;
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("perfilBox").style.display = "block";
+      document.getElementById("perfilTitulo").textContent = `Hola, ${user.nombre}`;
+      document.getElementById("perfilSub").textContent = `${user.email} — Rol: ${user.rol}`;
+      if (user.rol === "Admin") document.getElementById("btnIrAdmin").style.display = "inline-block";
+
+      try {
+        const pedidos = await apiFetch("/api/pedidos/mis-pedidos");
+        const cont = document.getElementById("misPedidosList");
+        if (!pedidos.length) {
+          cont.innerHTML = "<p style='color:#444; width:auto;'>Todavía no realizaste pedidos.</p>";
+          return;
+        }
+        cont.innerHTML = `
+          <table class="admin-table">
+            <thead><tr><th>#</th><th>Fecha</th><th>Pago</th><th>Estado</th><th>Total</th><th>Detalle</th></tr></thead>
+            <tbody>
+              ${pedidos.map(p => `
+                <tr>
+                  <td>#${p.id}</td>
+                  <td>${new Date(p.fechaPedido).toLocaleDateString("es-AR")}</td>
+                  <td>${p.metodoPago}</td>
+                  <td><strong>${p.estado}</strong></td>
+                  <td>$${Number(p.total).toLocaleString("es-AR")}</td>
+                  <td>${p.detalles.map(d => `${d.cantidad}x ${d.nombreProducto}`).join(", ")}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        document.getElementById("misPedidosList").textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
